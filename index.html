@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>CleanCalc • Internal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="bg-slate-100">
+
+    <!-- HEADER -->
+    <div class="bg-white border-b sticky top-0 z-50 px-4 py-3 flex items-center justify-between shadow-sm">
+        <div class="flex items-center gap-x-3">
+            <div class="w-9 h-9 bg-emerald-600 rounded-2xl flex items-center justify-center text-white text-3xl">🧼</div>
+            <h1 class="text-3xl font-semibold">CleanCalc</h1>
+        </div>
+        <div id="header-total" onclick="copyToClipboard()" class="text-5xl font-bold text-emerald-600 tabular-nums cursor-pointer active:scale-95">€0</div>
+        <button onclick="resetAll()" class="px-5 py-2 text-sm font-semibold bg-slate-200 hover:bg-red-100 hover:text-red-700 rounded-2xl flex items-center gap-x-2">⟳ RESET</button>
+    </div>
+
+    <div class="flex flex-col lg:flex-row h-[calc(100vh-65px)]">
+
+        <!-- LEFT SIDE -->
+        <div class="flex-1 p-4 lg:p-6 overflow-y-auto bg-slate-100 pb-24 lg:pb-6">
+
+            <!-- 1. Cleaning type -->
+            <div class="mb-6">
+                <h2 class="text-xl font-semibold mb-3">1. Cleaning type</h2>
+                <div class="flex gap-2" id="type-buttons"></div>
+            </div>
+
+            <!-- 2. Rooms -->
+            <div class="mb-8">
+                <h2 class="text-xl font-semibold mb-3">2. Rooms (tap + / –)</h2>
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3" id="rooms-grid"></div>
+            </div>
+
+            <!-- 3. Extra services -->
+            <div class="mb-6">
+                <h2 class="text-xl font-semibold mb-3">3. Extra services (tap to add)</h2>
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3" id="addons-grid"></div>
+            </div>
+
+            <!-- ХИМЧИСТКА – большая кнопка -->
+            <button onclick="openChemicalModal()" 
+                    class="w-full bg-amber-100 hover:bg-amber-200 text-amber-700 font-semibold py-5 rounded-3xl text-xl flex items-center justify-center gap-x-3 mt-4">
+                🧪 Химчистка мебели и ковров
+            </button>
+        </div>
+
+        <!-- RIGHT SIDE -->
+        <div id="order-panel" class="w-full lg:w-96 bg-white border-t lg:border-l lg:border-t-0 flex flex-col 
+                    fixed bottom-0 left-0 right-0 z-50 lg:static lg:z-0
+                    rounded-t-3xl lg:rounded-none shadow-2xl lg:shadow-none
+                    transition-transform duration-300 
+                    translate-y-[calc(100%-80px)] lg:translate-y-0"
+             style="max-height: 85vh;">
+            
+            <!-- Ручка для свайпа (только на мобилке) -->
+            <div class="lg:hidden w-12 h-1.5 bg-slate-300 rounded-full mx-auto my-3"></div>
+            
+            <!-- Заголовок корзины с общей суммой -->
+            <div class="px-4 lg:px-6 py-3 flex justify-between items-center border-b lg:border-b-0">
+                <h2 class="font-semibold text-lg">🧺 Order</h2>
+                <div class="text-2xl font-bold text-emerald-600 tabular-nums" id="mobile-cart-total">€0</div>
+            </div>
+            
+            <div class="p-4 lg:p-6 flex-1 overflow-y-auto">
+                <div id="order-list" class="space-y-3"></div>
+                <div id="empty-state" class="text-center py-10 text-slate-400">
+                    <div class="text-6xl mb-4">🧼</div>
+                    <p class="font-medium">No services yet</p>
+                </div>
+            </div>
+
+            <!-- TOTALS -->
+            <div class="border-t p-4 lg:p-6 mt-auto">
+                <div class="flex justify-between mb-4">
+                    <span class="text-slate-500">Subtotal</span>
+                    <span id="subtotal-display" class="text-3xl font-semibold tabular-nums">€0</span>
+                </div>
+
+                <div class="grid grid-cols-4 gap-2 mb-4">
+                    <button onclick="applyDiscount(0)" class="discount-btn py-3 text-sm font-medium border rounded-2xl">0%</button>
+                    <button onclick="applyDiscount(10)" class="discount-btn py-3 text-sm font-medium border rounded-2xl">10%</button>
+                    <button onclick="applyDiscount(15)" class="discount-btn py-3 text-sm font-medium border rounded-2xl">15%</button>
+                    <button onclick="applyDiscount(40)" class="discount-btn py-3 text-sm font-medium border rounded-2xl bg-amber-100">40%</button>
+                </div>
+
+                <div class="relative mb-6">
+                    <input id="custom-discount-input" type="number" placeholder="Custom %" oninput="applyCustomDiscount()" class="w-full h-12 bg-slate-100 rounded-2xl px-5 text-center text-lg outline-none">
+                    <span class="absolute right-6 top-1/2 -translate-y-1/2 text-slate-400 text-xl">%</span>
+                </div>
+
+                <div class="bg-emerald-600 text-white rounded-3xl p-5">
+                    <div class="flex justify-between items-end">
+                        <div class="text-sm uppercase tracking-widest">TOTAL FOR CLIENT</div>
+                        <div id="final-total" class="text-6xl font-bold tabular-nums">€0</div>
+                    </div>
+                    <div id="discount-explain" class="text-emerald-200 text-right text-sm mt-1">no discount</div>
+                </div>
+
+                <div class="flex gap-3 mt-6">
+                    <button onclick="copyToClipboard()" class="flex-1 py-4 bg-slate-900 text-white rounded-3xl text-sm font-semibold flex items-center justify-center gap-x-2">📋 COPY TOTAL</button>
+                    <button onclick="resetOrder()" class="flex-1 py-4 bg-slate-100 rounded-3xl text-sm font-semibold">CLEAR ORDER</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL ХИМЧИСТКА -->
+    <div id="chemical-modal" class="hidden fixed inset-0 bg-black/70 flex items-end lg:items-center justify-center z-[100]">
+        <div class="bg-white w-full max-w-2xl lg:rounded-3xl rounded-t-3xl p-6 max-h-[85vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-6 sticky top-0 bg-white">
+                <h2 class="text-2xl font-semibold">🧪 Химчистка</h2>
+                <button onclick="closeChemicalModal()" class="text-4xl text-slate-400">×</button>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-4" id="chemical-grid"></div>
+        </div>
+    </div>
+
+    <script src="js/script.js"></script>
+</body>
+</html>

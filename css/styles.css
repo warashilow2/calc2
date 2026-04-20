@@ -1,0 +1,76 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+
+* { font-family: 'Inter', system_ui, sans-serif; }
+
+body { height: 100vh; overflow: hidden; }
+
+.room-card, .addon-card {
+    transition: all 0.15s ease;
+    min-height: 120px;
+}
+
+@media (max-width: 640px) {
+    .room-card, .addon-card {
+        min-height: 130px;
+        padding: 16px 12px;
+    }
+    .text-5xl { font-size: 2.5rem !important; }
+    .text-3xl { font-size: 1.8rem !important; }
+    .text-xl { font-size: 1.1rem !important; }
+}
+
+/* Активные кнопки */
+.discount-btn:active, .addon-card:active, .room-card:active {
+    transform: scale(0.95);
+}
+
+/* Скроллбар */
+.overflow-y-auto::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+}
+.overflow-y-auto::-webkit-scrollbar-thumb {
+    background: #10b981;
+    border-radius: 9999px;
+}
+
+/* Улучшения для тач-интерфейса */
+@media (max-width: 1024px) {
+    .room-card .w-9 {
+        width: 48px !important;
+        height: 48px !important;
+    }
+    
+    .addon-card {
+        min-height: 100px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+    
+    .pb-24 {
+        padding-bottom: 100px !important;
+    }
+}
+
+/* Стили для мобильной корзины */
+@media (max-width: 1024px) {
+    #order-panel {
+        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        will-change: transform;
+        box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.1);
+        touch-action: pan-y;
+    }
+    
+    #order-panel * {
+        touch-action: pan-y;
+    }
+    
+    .w-12.h-1\.5 {
+        cursor: grab;
+    }
+    
+    .w-12.h-1\.5:active {
+        cursor: grabbing;
+    }
+}
